@@ -1,4 +1,4 @@
 {"rules":{"unit3":{
-"online":{".read":"auth != null","$uid":{".write":"auth != null && auth.uid === $uid",".validate":"newData.hasChildren(['n'])","n":{".validate":"newData.isString() && newData.val().matches(/^[A-Za-z]{2,12} [A-Za-z]{2,12}$/)"},"$other":{".validate":false}}},
-"done":{".read":"auth != null","$uid":{".write":"auth != null && auth.uid === $uid",".validate":"newData.hasChildren(['n'])","n":{".validate":"newData.isString() && newData.val().matches(/^[A-Za-z]{2,12} [A-Za-z]{2,12}$/)"},"$other":{".validate":false}}}
+"online":{".read":"auth != null","$uid":{".write":"auth != null && auth.uid === $uid",".validate":"newData.hasChildren(['n'])","n":{".validate":"newData.isString() && newData.val().matches(/^[A-Za-z]{2,12} & [A-Za-z]{2,12}$/)"},"$other":{".validate":false}}},
+"done":{".read":"auth != null","$uid":{".write":"auth != null && auth.uid === $uid",".validate":"newData.hasChildren(['n'])","n":{".validate":"newData.isString() && newData.val().matches(/^[A-Za-z]{2,12} & [A-Za-z]{2,12}$/)"},"$other":{".validate":false}}}
 }}}
