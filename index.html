@@ -348,7 +348,7 @@ function renderPlay(){
   L.forEach(n=>{const s=document.createElement("span");s.textContent="🏅 "+n;W.appendChild(s)});
   const ins=[$("n1"),$("n2")];
   ins.forEach(i=>i.oninput=()=>{i.value=i.value.replace(/[^A-Za-z]/g,"");$("gStart").disabled=!ins.every(x=>x.value.length>1)});
-  $("gStart").onclick=()=>{G.names=ins.map(x=>x.value).join(" ");G.qs=gameQs();G.at=0;G.wrong=0;ask()};
+  $("gStart").onclick=()=>{G.names=ins.map(x=>x.value.trim()).filter(Boolean).join(" & ");G.qs=gameQs();G.at=0;G.wrong=0;ask()};
 }
 function ask(){
   presence(G.names);
@@ -386,36 +386,38 @@ function ask(){
       setTimeout(()=>{if(run!==G.run)return;++G.at<G.qs.length?ask():certificate()},2300)},460)};
 }
 function drawCert(c,score){
-  const x=c.getContext("2d"),ink="#1f2a44",F="Fredoka, 'Baloo 2', system-ui, sans-serif";
-  const rr=(a,b,w,h,r,fill,line)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(line){x.strokeStyle=ink;x.lineWidth=line;x.stroke()}};
-  const txt=(t,a,b,size,color,max)=>{x.fillStyle=color||ink;x.font=`700 ${size}px ${F}`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,a,b,max)};
-  const sky=x.createLinearGradient(0,0,0,850);sky.addColorStop(0,"#6ec6ff");sky.addColorStop(1,"#d6f1ff");x.fillStyle=sky;x.fillRect(0,0,1200,850);
-  for(let i=0;i<8;i++){x.fillStyle=i%2?"#2fa855":"#43b564";x.fillRect(i*150,720,150,130)}
+  const x=c.getContext("2d"),ink="#1f2a44",F="Fredoka, 'Baloo 2', system-ui, sans-serif",H="'Luckiest Guy', "+F,S="'Pacifico', cursive";
+  const t=(v,px,py,size,font,color,max,line)=>{x.font=`400 ${size}px ${font}`;x.textAlign="center";x.textBaseline="middle";if(line){x.lineJoin="round";x.strokeStyle=ink;x.lineWidth=line;x.strokeText(v,px,py,max)}x.fillStyle=color;x.fillText(v,px,py,max)};
+  const poly=(p,fill,w)=>{x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle=fill;x.fill();if(w){x.strokeStyle=ink;x.lineWidth=w;x.lineJoin="round";x.stroke()}};
+  const disc=(r,fill,w,col)=>{x.beginPath();x.arc(500,610,r,0,7);if(fill){x.fillStyle=fill;x.fill()}if(w){x.strokeStyle=col||ink;x.lineWidth=w;x.stroke()}};
+  const star=(px,py,r,fill)=>poly([...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;return[px+q*Math.cos(a),py+q*Math.sin(a)]}),fill,4);
+  const bg=x.createRadialGradient(500,600,60,500,600,900);bg.addColorStop(0,"#2f6fd6");bg.addColorStop(1,"#101a44");x.fillStyle=bg;x.fillRect(0,0,1000,1200);
+  x.save();x.translate(500,610);x.fillStyle="rgba(255,255,255,.06)";for(let i=0;i<18;i++){x.rotate(Math.PI/9);x.beginPath();x.moveTo(0,0);x.lineTo(-90,900);x.lineTo(90,900);x.fill()}x.restore();
   const C=["#ff5a5f","#3a86ff","#ffd23f","#21c47b","#9b5de5","#ff9f1c"];
-  rr(52,62,1096,730,40,ink);rr(40,48,1096,730,40,"#fffdf4",6);rr(62,70,1052,686,28,null,3);
-  for(let i=0;i<22;i++){const a=70+i*48.5;x.fillStyle=C[i%6];x.beginPath();x.moveTo(a,72);x.lineTo(a+44,72);x.lineTo(a+22,112);x.closePath();x.fill()}
-  for(let i=0;i<46;i++){x.save();x.translate(i%2?85+(i*37)%120:975+(i*53)%120,150+(i*91)%450);x.rotate(i);x.fillStyle=C[i%6];x.fillRect(-7,-4,14,8);x.restore()}
-  const H="'Luckiest Guy', "+F,S="'Pacifico', cursive";
-  const t=(v,y,size,font,color,max)=>{x.fillStyle=color;x.font=`400 ${size}px ${font}`;x.textAlign="center";x.textBaseline="middle";x.fillText(v,600,y,max)};
-  x.lineJoin="round";x.strokeStyle=ink;x.lineWidth=14;x.font=`400 100px ${H}`;x.textAlign="center";x.textBaseline="middle";x.strokeText("CERTIFICATE",600,180,860);
-  t("CERTIFICATE",180,100,H,"#ffd23f",860);
-  rr(380,248,440,58,29,"#3a86ff",4);t("FOOTBALL CHAMPION",281,32,H,"#fff",400);
-  t("Well done! This certificate is for",352,32,S,"#4f5b78",800);
-  t(G.names,445,86,S,"#e63946",760);
-  x.strokeStyle="#ffd23f";x.lineWidth=8;x.beginPath();x.moveTo(300,515);x.lineTo(900,515);x.stroke();
-  t("for completing the English Unit 3 Football Game",562,32,S,ink,880);
-  rr(360,605,480,74,37,"#dcf9ea",4);t(score.toUpperCase(),645,34,H,ink,440);
-  t(new Date().toLocaleDateString("en-GB"),720,24,S,"#4f5b78");
-  txt("🏆",170,330,130);txt("🥇",1030,330,120);txt("⚽",180,640,130);txt("🎉",1020,640,110);
-  txt("⚽",80,800,54);txt("⭐",600,815,46);txt("⚽",1120,800,54)}
+  for(let i=0;i<70;i++){x.save();x.translate(30+(i*137)%940,30+(i*211)%1140);x.rotate(i);x.fillStyle=C[i%6];x.fillRect(-9,-5,18,10);x.restore()}
+  t("CHAMPIONS",500,105,120,H,"#ffd23f",900,16);
+  t("English Unit 3 Football Game",500,200,40,S,"#fff",900);
+  poly([[250,235],[390,235],[540,450],[420,490]],"#e63946",6);poly([[750,235],[610,235],[460,450],[580,490]],"#3a86ff",6);
+  const gold=x.createLinearGradient(220,330,780,890);gold.addColorStop(0,"#fff3b0");gold.addColorStop(.45,"#ffc61a");gold.addColorStop(1,"#b87700");
+  x.save();x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=40;x.shadowOffsetY=16;disc(300,gold);x.restore();
+  disc(300,null,8);disc(262,null,10,"#a86b00");
+  const face=x.createRadialGradient(430,520,30,500,610,260);face.addColorStop(0,"#fff6bf");face.addColorStop(1,"#f5b70a");disc(250,face);
+  for(let i=0;i<36;i++){const a=i*Math.PI/18;x.beginPath();x.arc(500+281*Math.cos(a),610+281*Math.sin(a),7,0,7);x.fillStyle="#fff3b0";x.fill()}
+  star(500,440,52,"#fff");star(405,470,28,"#fff");star(595,470,28,"#fff");
+  const names=G.names.split(/\s*(?:&|\+| and )\s*/).filter(Boolean);
+  names.forEach((n,i)=>t(n,500,(names.length>1?560:610)+i*105,names.length>1?78:92,S,ink,420));
+  t("⚽",500,780,88,F,ink);
+  t("WINNERS!",500,960,76,H,"#fff",800,12);
+  t(score,500,1050,40,H,"#ffd23f",880);
+  t(new Date().toLocaleDateString("en-GB"),500,1130,30,S,"#cfe0ff")}
 function certificate(){
   try{localStorage.setItem("u3_done",JSON.stringify([G.names,...done().filter(n=>n!==G.names)].slice(0,40)))}catch(e){}
   presence(null);if(net)net.done(G.names);
   const score=`Wrong answers: ${G.wrong} out of ${G.qs.length}`;
-  $("list").innerHTML=`<div class="fb sticker"><h2>🏆 Well done!</h2><p>${score}</p><canvas id="cert" width="1200" height="850"></canvas>
-    <button class="start" id="save">Save certificate</button><button class="start" id="back">Play again ▶</button></div>`;
+  $("list").innerHTML=`<div class="fb sticker"><h2>🏆 Well done!</h2><p>${score}</p><canvas id="cert" width="1000" height="1200"></canvas>
+    <button class="start" id="save">Save my medal 🥇</button><button class="start" id="back">Play again ▶</button></div>`;
   const c=$("cert");drawCert(c,score);Promise.all([document.fonts.load("40px 'Luckiest Guy'"),document.fonts.load("40px 'Pacifico'")]).then(()=>drawCert(c,score)).catch(()=>{});
-  $("save").onclick=()=>{const a=document.createElement("a");a.download="certificate.png";a.href=c.toDataURL();a.click()};
+  $("save").onclick=()=>{const a=document.createElement("a");a.download="gold-medal.png";a.href=c.toDataURL();a.click()};
   $("back").onclick=render;
   say(["X_welldone"],"Well done!");confetti();
 }
