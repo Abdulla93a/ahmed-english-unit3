@@ -338,17 +338,16 @@ function gameQs(){
   return shuffle([...A,...B,...C,...D])}
 function renderPlay(){
   $("list").innerHTML=`<div class="fb sticker">
-    <h2>⚽ Football Game</h2><p>Write your two names</p>
-    <input id="n1" placeholder="First name" maxlength="12" autocomplete="off" aria-label="First name">
-    <input id="n2" placeholder="Second name" maxlength="12" autocomplete="off" aria-label="Second name">
+    <h2>⚽ Football Game</h2><p>Write your name</p>
+    <input id="n1" placeholder="Your name" maxlength="30" autocomplete="off" aria-label="Your name">
     <button class="start" id="gStart" disabled>Start ▶</button>
     <h3>✅ Who completed</h3><div class="who" id="who"></div></div>`;
   presence(null);
   const W=$("who"),L=[...new Set([...cloudDone,...done()])];if(!L.length)W.textContent="Be the first!";
   L.forEach(n=>{const s=document.createElement("span");s.textContent="🏅 "+n;W.appendChild(s)});
-  const ins=[$("n1"),$("n2")];
-  ins.forEach(i=>i.oninput=()=>{i.value=i.value.replace(/[^A-Za-z]/g,"");$("gStart").disabled=!ins.every(x=>x.value.length>1)});
-  $("gStart").onclick=()=>{G.names=ins.map(x=>x.value.trim()).filter(Boolean).join(" & ");G.qs=gameQs();G.at=0;G.wrong=0;ask()};
+  const inp=$("n1");
+  inp.oninput=()=>{inp.value=inp.value.replace(/[^A-Za-z ]/g,"").replace(/^ +| (?= )/g,"");$("gStart").disabled=inp.value.trim().length<2};
+  $("gStart").onclick=()=>{G.names=inp.value.trim();G.qs=gameQs();G.at=0;G.wrong=0;ask()};
 }
 function ask(){
   presence(G.names);
@@ -404,7 +403,7 @@ function drawCert(c,score){
   const face=x.createRadialGradient(430,520,30,500,610,260);face.addColorStop(0,"#fff6bf");face.addColorStop(1,"#f5b70a");disc(250,face);
   for(let i=0;i<36;i++){const a=i*Math.PI/18;x.beginPath();x.arc(500+281*Math.cos(a),610+281*Math.sin(a),7,0,7);x.fillStyle="#fff3b0";x.fill()}
   star(500,440,52,"#fff");star(405,470,28,"#fff");star(595,470,28,"#fff");
-  const names=G.names.split(/\s*(?:&|\+| and )\s*/).filter(Boolean);
+  const w=G.names.split(" "),names=w.length>1?[w.slice(0,Math.ceil(w.length/2)).join(" "),w.slice(Math.ceil(w.length/2)).join(" ")]:w;
   names.forEach((n,i)=>t(n,500,(names.length>1?560:610)+i*105,names.length>1?78:92,S,ink,420));
   t("⚽",500,780,88,F,ink);
   t("WINNERS!",500,960,76,H,"#fff",800,12);
