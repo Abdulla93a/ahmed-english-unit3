@@ -341,7 +341,7 @@ function renderPlay(){
     <h2>⚽ Football Game</h2><p>Write your name</p>
     <input id="n1" placeholder="Your name" maxlength="30" autocomplete="off" aria-label="Your name">
     <button class="start" id="gStart" disabled>Start ▶</button>
-    <button class="start" id="gGuest" style="background:#fff;margin-top:8px">Play as guest 👤</button>
+    <button class="start" id="gGuest" style="background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--ink);margin-top:10px">Play as guest 👤</button>
     <h3>✅ Who completed</h3><div class="who" id="who"></div></div>`;
   presence(null);
   const W=$("who"),L=[...new Set([...cloudDone,...done()])];if(!L.length)W.textContent="Be the first!";
