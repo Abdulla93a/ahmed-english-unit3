@@ -277,7 +277,7 @@ function render(){
   if(t.type==="letter")items=shuffle(WORDS).map(it=>{const opts=[...SETS[it.w]];return{...it,opts,a:opts.find(l=>l.toLowerCase()===it.w[0])}});
   if(t.type==="fill")items=shuffle(WORDS).map(it=>({...it,a:it.w[0],opts:["i","j","k","l"]}));
   if(t.type==="pic")items=shuffle([["It's a dinosaur.","dinosaur","robot"],["It's a museum.","museum","school"],["It's big.","elephant","mouse"],["It's small.","mouse","elephant"],["It's old.","oldcar","newcar"],["It's new.","newcar","classic"],["He's my friend.","boy","snake"]]).map(([sent,a,x])=>({sent,a,opts:shuffle([a,x])}));
-  if(t.type==="yn")items=[["woman","Is she a girl?","No, she isn't.",["Yes, she is.","No, she isn't."]],["man","Is he a man?","Yes, he is.",["Yes, he is.","No, he isn't."]],["girl","Is she a student?","Yes, she is.",["Yes, he is.","Yes, she is."]]].map(([show,sent,a,opts])=>({show,sent,a,opts}));
+  if(t.type==="yn")items=[["girl","Is she a girl?","Yes, she is.",["Yes, she is.","No, she isn't."]],["man","Is he a man?","Yes, he is.",["Yes, he is.","No, he isn't."]],["girl","Is she a student?","Yes, she is.",["Yes, he is.","Yes, she is."]]].map(([show,sent,a,opts])=>({show,sent,a,opts}));
   picks=items.map(()=>null);
   const im=k=>`<img class="pimg" src="${IMG[k]}" alt="">`;
   items.forEach((it,n)=>{
@@ -333,7 +333,7 @@ function gameQs(){
   const SETS={king:"IJK",key:"IJK",lamp:"Lij",lollipop:"Lij",insect:"kli",igloo:"kli",jam:"jkl",jelly:"jkl"};
   const A=WORDS.map(({w})=>({img:w,say:w,opts:[...SETS[w]],a:[...SETS[w]].find(l=>l.toLowerCase()===w[0])}));
   const B=[["It's a dinosaur.","dinosaur","robot"],["It's a museum.","museum","school"],["It's big.","elephant","mouse"],["It's small.","mouse","elephant"],["It's old.","oldcar","newcar"],["It's new.","newcar","classic"],["He's my friend.","boy","snake"]].map(([s,r,x])=>({text:s,say:s,opts:shuffle([r,x]),a:r,pic:1}));
-  const C=[["woman","Is she a girl?","No, she isn't.","Yes, she is."],["man","Is he a man?","Yes, he is.","No, he isn't."],["girl","Is she a student?","Yes, she is.","Yes, he is."]].map(([i,s,r,x])=>({img:i,text:s,say:s,opts:shuffle([r,x]),a:r}));
+  const C=[["girl","Is she a girl?","Yes, she is.","No, she isn't."],["man","Is he a man?","Yes, he is.","No, he isn't."],["girl","Is she a student?","Yes, she is.","Yes, he is."]].map(([i,s,r,x])=>({img:i,text:s,say:s,opts:shuffle([r,x]),a:r}));
   const D=WORDS.map(({w})=>({img:w,say:w,text:"_"+w.slice(1),opts:["i","j","k","l"],a:w[0]}));
   return shuffle([...A,...B,...C,...D])}
 function renderPlay(){
