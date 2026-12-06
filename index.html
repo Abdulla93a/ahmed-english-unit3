@@ -311,7 +311,7 @@ function confetti(){
     s.style.left=Math.random()*100+"vw";s.style.animationDuration=(2+Math.random()*2)+"s";s.style.animationDelay=Math.random()*.6+"s";
     document.body.appendChild(s);setTimeout(()=>s.remove(),5000)}
 }
-const G={run:0,names:"",qs:[],at:0,wrong:0};
+const G={run:0,guest:0,names:"",qs:[],at:0,wrong:0};
 const BALL=(()=>{const pent=(cx,cy,r,a)=>"M"+[0,1,2,3,4].map(k=>{const t=a+k*Math.PI*2/5;return(cx+r*Math.cos(t)).toFixed(1)+" "+(cy+r*Math.sin(t)).toFixed(1)}).join("L")+"Z";
   const U=-Math.PI/2;let p=`<path d="${pent(50,50,16,U)}"/>`,l="";
   for(let k=0;k<5;k++){const t=U+k*Math.PI*2/5,c=Math.cos(t),s=Math.sin(t);l+=`M${50+16*c} ${50+16*s}L${50+33*c} ${50+33*s}`;p+=`<path d="${pent(50+44*c,50+44*s,13,t+Math.PI)}"/>`}
@@ -341,16 +341,18 @@ function renderPlay(){
     <h2>⚽ Football Game</h2><p>Write your name</p>
     <input id="n1" placeholder="Your name" maxlength="30" autocomplete="off" aria-label="Your name">
     <button class="start" id="gStart" disabled>Start ▶</button>
+    <button class="start" id="gGuest" style="background:#fff;margin-top:8px">Play as guest 👤</button>
     <h3>✅ Who completed</h3><div class="who" id="who"></div></div>`;
   presence(null);
   const W=$("who"),L=[...new Set([...cloudDone,...done()])];if(!L.length)W.textContent="Be the first!";
   L.forEach(n=>{const s=document.createElement("span");s.textContent="🏅 "+n;W.appendChild(s)});
   const inp=$("n1");
   inp.oninput=()=>{inp.value=inp.value.replace(/[^A-Za-z ]/g,"").replace(/^ +| (?= )/g,"");$("gStart").disabled=inp.value.trim().length<2};
-  $("gStart").onclick=()=>{G.names=inp.value.trim();G.qs=gameQs();G.at=0;G.wrong=0;ask()};
+  $("gGuest").onclick=()=>{G.guest=1;G.names="Guest";G.qs=gameQs();G.at=0;G.wrong=0;ask()};
+  $("gStart").onclick=()=>{G.guest=0;G.names=inp.value.trim();G.qs=gameQs();G.at=0;G.wrong=0;ask()};
 }
 function ask(){
-  presence(G.names);
+  presence(G.guest?null:G.names);
   const q=G.qs[G.at],run=G.run;let busy=false,missed=false,p=null;
   $("list").innerHTML=`<div class="fb sticker"><small>${G.names} · ${G.at+1} / ${G.qs.length}</small>
     <div class="fq">${q.img?pimg(q.img):""}${q.text?`<b>${q.text}</b>`:""}<button class="say" id="hear" aria-label="Listen">🔊</button></div></div>
@@ -403,15 +405,16 @@ function drawCert(c,score){
   const face=x.createRadialGradient(430,520,30,500,610,260);face.addColorStop(0,"#fff6bf");face.addColorStop(1,"#f5b70a");disc(250,face);
   for(let i=0;i<36;i++){const a=i*Math.PI/18;x.beginPath();x.arc(500+281*Math.cos(a),610+281*Math.sin(a),7,0,7);x.fillStyle="#fff3b0";x.fill()}
   star(500,440,52,"#fff");star(405,470,28,"#fff");star(595,470,28,"#fff");
-  const w=G.names.split(" "),names=w.length>1?[w.slice(0,Math.ceil(w.length/2)).join(" "),w.slice(Math.ceil(w.length/2)).join(" ")]:w;
+  const w=G.guest?["Star","Player"]:G.names.split(" "),names=w.length>1?[w.slice(0,Math.ceil(w.length/2)).join(" "),w.slice(Math.ceil(w.length/2)).join(" ")]:w;
   names.forEach((n,i)=>t(n,500,(names.length>1?560:610)+i*105,names.length>1?78:92,S,ink,420));
   t("⚽",500,780,88,F,ink);
   t("WINNERS!",500,960,76,H,"#fff",800,12);
   t(score,500,1050,40,H,"#ffd23f",880);
   t(new Date().toLocaleDateString("en-GB"),500,1130,30,S,"#cfe0ff")}
 function certificate(){
-  try{localStorage.setItem("u3_done",JSON.stringify([G.names,...done().filter(n=>n!==G.names)].slice(0,40)))}catch(e){}
-  presence(null);if(net)net.done(G.names);
+  if(!G.guest){try{localStorage.setItem("u3_done",JSON.stringify([G.names,...done().filter(n=>n!==G.names)].slice(0,40)))}catch(e){}
+  if(net)net.done(G.names)}
+  presence(null);
   const score=`Wrong answers: ${G.wrong} out of ${G.qs.length}`;
   $("list").innerHTML=`<div class="fb sticker"><h2>🏆 Well done!</h2><p>${score}</p><canvas id="cert" width="1000" height="1200"></canvas>
     <button class="start" id="save">Save my medal 🥇</button><button class="start" id="back">Play again ▶</button></div>`;
